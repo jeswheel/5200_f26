@@ -1,5 +1,8 @@
 \input{../header}
 
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
 % \mode<beamer>{\usetheme{AnnArbor}}
 \mode<beamer>{\usetheme{metropolis}}
 \mode<beamer>{\metroset{block=fill}}
@@ -125,6 +128,39 @@
   \mode<article>{
   Notice that the individual panelists are \emph{measurement units}, not experimental units. 
   The response for any session must be some summary (like an average) of the 5 panelist ratings, or they must be modeled with an additional nested error term.
+  
+    \begin{center}
+    \begin{tikzpicture}[
+      every node/.style={font=\small, align=center},
+      edge/.style={thick}
+    ]
+      % Top level
+      \node (Mean) {$\mu$ \\ $(1, 1)$};
+
+      % Main effects
+      \node (M) [below left=1.1cm and 1.8cm of Mean] {Manufacturer ($M$) \\ $(4, 3)$};
+      \node (T) [below right=1.1cm and 1.8cm of Mean] {Piano Type ($T$) \\ $(2, 1)$};
+
+      % Whole-plot error and interaction
+      \node (Panel) [below=1.2cm of M] {\textbf{(Panel)} \\ $(8, 4)$};
+      \node (MT) [below=1.2cm of T] {$M \times T$ \\ $(8, 3)$};
+
+      % Split-plot error
+      \node (Err) [below=1.2cm of Panel, xshift=2.2cm] {\textbf{(Listening / Error)} \\ $(16, 4)$};
+
+      % Edges
+      \draw[edge] (Mean) -- (M);
+      \draw[edge] (Mean) -- (T);
+
+      \draw[edge] (M) -- (Panel);
+      \draw[edge] (M) -- (MT);
+      \draw[edge] (T) -- (MT);
+
+      \draw[edge] (Panel) -- (Err);
+      \draw[edge] (MT) -- (Err);
+    \end{tikzpicture}
+  \end{center}
+  
 }
 
 \end{frame}
@@ -223,6 +259,57 @@ Because this involves changing levels of the split-plot factor, it must be evalu
     \item \textbf{Split plots:} \answer{Trials within subjects.}
     \item \textbf{Split-plot factor:} \answer{Memory Type.}
   \end{itemize}
+
+\mode<article>{
+  \begin{center}
+    
+    \begin{tikzpicture}[
+    every node/.style={font=\small, align=center},
+    edge/.style={thick}
+  ]
+  % Top level
+  \node (Mean) {$\mu$ \\ $(1, 1)$};
+
+  % Main effects
+  \node (A) [below left=1.1cm and 2.6cm of Mean] {Anxiety ($A$) \\ $(2, 1)$};
+  \node (T) [below=1.1cm of Mean] {Tension ($T$) \\ $(2, 1)$};
+  \node (Type) [below right=1.1cm and 2.6cm of Mean] {Type ($B$) \\ $(4, 3)$};
+
+  % Two-way interactions
+  \node (AT) [below=1.2cm of A] {$A \times T$ \\ $(4, 1)$};
+  \node (AB) [below=1.2cm of T] {$A \times B$ \\ $(8, 3)$};
+  \node (TB) [below=1.2cm of Type] {$T \times B$ \\ $(8, 3)$};
+
+  % Whole-plot error and three-way interaction
+  \node (Subj) [below=1.3cm of AT] {\textbf{(Subject)} \\ $(12, 8)$};
+  \node (ATB) [below=1.3cm of AB] {$A \times T \times B$ \\ $(16, 3)$};
+
+  % Split-plot error
+  \node (Err) [below=1.3cm of ATB, xshift=-1.6cm] {\textbf{(Trial / Error)} \\ $(48, 24)$};
+
+  % Edges
+  \draw[edge] (Mean) -- (A);
+  \draw[edge] (Mean) -- (T);
+  \draw[edge] (Mean) -- (Type);
+
+  \draw[edge] (A) -- (AT);
+  \draw[edge] (T) -- (AT);
+  \draw[edge] (A) -- (AB);
+  \draw[edge] (Type) -- (AB);
+  \draw[edge] (T) -- (TB);
+  \draw[edge] (Type) -- (TB);
+
+  \draw[edge] (AT) -- (Subj);
+  \draw[edge] (AT) -- (ATB);
+  \draw[edge] (AB) -- (ATB);
+  \draw[edge] (TB) -- (ATB);
+
+  \draw[edge] (Subj) -- (Err);
+  \draw[edge] (ATB) -- (Err);
+\end{tikzpicture}
+    
+  \end{center}
+}
 
 \end{frame}
 
@@ -350,9 +437,17 @@ One last note is regarding model assumptions. The non-constant variance assumpti
 \begin{frame}[allowframebreaks]{Strip Plots and Repeated Measures}
 
   \begin{itemize}
-    \item \textbf{Strip Plots (Split Block):} Occurs when the units \alert{cross} rather than nest. 
+ \item \textbf{Strip Plots (Split Block):} Occurs when the units \alert{cross} rather than nest. 
     E.g., You randomize Tool Brand to Lathes (Rows), and Material Supplier to Days (Columns). 
-    Both are restricted randomizations, but they cross each other.
+    Both are restricted randomizations, but they cross each other. See Example~16.8 in the textbook.
+    
+    \mode<article>{
+      Just as a standard split-plot resembles a block design where whole plots act as ``blocking factors" for the split-plot factor, a strip-plot resembles a row-by-column grid like a Latin square, though with different roles for rows and columns.
+      Rather than treating rows and columns as nuisance blocks for a single treatment, a strip-plot uses two different types of whole-plot units that are fully crossed (instead of nested). Supposing Factor $A$ corresponds to rows and Factor $B$ corresponds to columns, we randomly assign the levels of $A$ to entire rows and the levels of $B$ to entire columns, so that every $A \times B$ combination occurs at their intersection cells.
+      Unlike a Latin square, the grid does not need to be ``square" (the number of levels of $A$ and $B$ can differ), and we replicate the entire grid across multiple ``blocks'' to estimate both block effects and the separate error terms.
+      An important practical feature of a strip-plot design is that because main effects $A$ and $B$ are evaluated across large whole-strip units (rows or columns) while the $A \times B$ interaction is evaluated across the smaller intersection cells, we typically have much higher precision in a strip-plot to detect interaction effects than main effects.
+    }
+    
     \item \textbf{Repeated Measures:} Looks like a split-plot (Subjects = Whole plots, Time = Split plots), but \alert{lacks a randomization} at the split-plot level because time cannot be randomized. 
     Analyzing it like a split-plot requires specific assumptions about the correlation structure (e.g., compound symmetry).
   \end{itemize}
