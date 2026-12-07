@@ -17,7 +17,6 @@ Learning Objectives:
 
 **Expected reading:** There is no expected readings for this module. However, the material is based on Chapter 16 of Oehlert, G. W. (2020). *A First Course in Design and Analysis of Experiments*, [http://users.stat.umn.edu/~gary/book/fcdae.pdf](http://users.stat.umn.edu/~gary/book/fcdae.pdf), which contains a lot of good information an examples related to split-plot designs.
 
-<!-- 
 
 | &nbsp;           | &nbsp;                          |
 |:-----------------------|:------------------------:|
