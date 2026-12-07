@@ -1,0 +1,105 @@
+---
+title: "AnalyzeCheese"
+author: "Jesse Wheeler"
+date: "2026-12-05"
+output: bookdown::pdf_document2
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Analyzing (simulated) cheese data
+
+This document demonstrates how to fit a model to data that might come from an experiment matching what was described in lecutres:
+
+There are 4 types of cheese, and we would like to know how cheese preference may depend on background (Urban vs Rural). We select 10 "raters" from each of the two backgrounds, and present each rater with 8 total "cheese bites", two of each cheese type. Raters do not know that there are 4 different cheese types, or that they are presented with 2 of each; the order the bites are given to the raters is randomized.
+
+```{r loadCheese}
+cheese <- read.csv('SimulatedCheese.csv')
+
+# Show first 6 rows:
+head(cheese)
+```
+
+```{r showVars}
+# Show variable names, data type, etc. 
+str(cheese)
+```
+
+Above, we see that there are 5 columns: `Rater`, `Background`, `Type`, `Bite`, and `score`.
+`Rater` is saved as an integer, and `Bite` as an integer. We will need to convert these to factors if we want to treat them as a factor in our model (the response `score` is OK being numeric / integer type, and the character types for `Background` and `Type` are OK as well). 
+
+```{r}
+cheese$Rater <- factor(cheese$Rater)
+
+# Not actually needed, this is lowest level of replication so it is error term.
+cheese$Bite <- factor(cheese$Bite)
+```
+
+## Preliminary Checks
+
+For nested data, we need to double check how the data are encoded. Specifically, "Rater" is a nested variable that could be encoded as a rater-background combination, or with 20 unique individual rater numbers.
+Check however you like! This code below shows the unique levels of the rater variable
+
+```{r}
+unique(cheese$Rater)
+```
+
+Above, we see that there are only 10 numbers used to encode `Rater`, implying that we must identify unique raters as the `Rater:Background` combination.
+
+## Fitting a model
+
+To fit a model, we will load the `lmer4` and `lmerTest` libraries prior to fitting the model. For more details on the model, see Module 7 notes or slides.
+
+```{r fitModel}
+library(lme4)
+library(lmerTest)
+
+mod_cheese <- lmer(score ~ Type * Background +
+                     (1 | Background:Rater) +
+                     (1 | Background:Rater:Type),
+                   data = cheese)
+
+# Basic model summary, like parameter estimates
+summary(mod_cheese)
+```
+
+If we want to test for treatment effects using the omnibus F-tests, we use the `anova()` function on the output. 
+This will only give P-values for the fixed-effects in the model.
+
+```{r F-tests}
+anova(mod_cheese)
+```
+
+In the model above, we find a highly significant interaction with `Type:Background`. This suggests that the type of cheese a rater prefers appears to have a dependence on their background.
+That is, we **can't** really just say that "People from rural background like cheese more", or "The favorite type of cheese is chedder", as the answer depends on the cheese type or background, respectively. 
+
+let's investigate this result further using emmeans.
+We will start with an interaction plot:
+
+```{r}
+library(emmeans)
+emmip(mod_cheese, Type~Background)
+```
+
+In the plot above, it appears that `chedder` is the overal favorite, as it has the highest score across background types.
+The least-favorite cheese depends on background: for people with Rural background, it appears that Brie is the least favorite type, whereas Swiss was rated the lowest for Urban backgrounds.
+
+If we want to do a post-hoc comparison for group means, we can consider custom constrasts (e.g., compare Urban + Gouda score against Rural + Gouda, to see if rural people prefer gouda more than urban). We could pick any contrast that we would like! **HOWEVER:** If we pick comparisons based on the figure above, then we are doing **data snooping**, and we would want to do a Scheff\'e adjustment for multiple-testing and data snooping.
+
+Other types of contrasts that might be useful is Cheese-type comparisons *within* background groups. We can also do this with `emmeans`, for instance, comparing all pairwise combinations of cheese, within backgrounds:
+
+
+```{r}
+cheese_by_background <- emmeans(mod_cheese, ~ Type | Background)
+pairs(cheese_by_background)
+plot(pairs(cheese_by_background))
+```
+
+
+One insight we might pull from this is that Rural individuals seem to have stronger cheese-type preferences than Urban. Of the 6 comparisons for the rural group, all groups were found to be statistically significant, implying the mean score for each cheese type is statistically different from the mean score for the other cheese types---except for Gouda and Swiss.
+
+On the other hand, all cheese groups scored equally for the Urban group except for Swiss.
+
+There's many more possible comparisons / investigations that you might consider, depending on what is interesting from the persepctive of the cheese manufacturer. 
