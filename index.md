@@ -85,6 +85,7 @@ Please read the [grading rubric](rubric_homework.html) before submitting homewor
 ## Final Exam
 
 * Thursday, Dec 17, 9:30 -- 11:20 PM, in our regular classroom *(Engineering 106)*.
+* [Review (pdf)](final/FinalReview.pdf)
 
 ---------
 
